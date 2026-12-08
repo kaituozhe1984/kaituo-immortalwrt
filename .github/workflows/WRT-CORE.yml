@@ -212,6 +212,11 @@ jobs:
             echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \;)" >> $GITHUB_ENV
             echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | tr '\n' ' ')" >> $GITHUB_ENV
 
+            PKG_DIR=$(find ./bin/targets/ -type d -name "packages" | head -n 1)
+            if [ -n "$PKG_DIR" ]; then
+              tar -czf ./upload/"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_CONFIG"-packages-"$WRT_DATE".tar.gz -C "$(dirname "$PKG_DIR")" packages
+            fi
+
             find ./bin/targets/ -iregex ".*\(buildinfo\|json\|sha256sums\|packages\)$" -exec rm -rf {} +
 
             for FILE in $(find ./bin/targets/ -type f -iname "*$WRT_TARGET*") ; do
